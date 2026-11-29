@@ -1283,6 +1283,21 @@ async function boot(html, url, setup) {
         doc.querySelector('.shd-selfpost a.title')?.getAttribute('href'));
     }
     {
+      /* Live 2026-11-28: post-type gif, but a v.redd.it upload whose player source is HLS. */
+      const HLS = 'https://v.redd.it/vgif1/HLSPlaylist.m3u8?f=sd&amp;v=1';
+      const MP4 = 'https://packaged-media.redd.it/vgif1/pb/m2-res_480p.mp4?m=DASHPlaylist.mpd&v=1';
+      const json = JSON.stringify({ playbackMp4s: { permutations: [
+        { source: { url: MP4.replace('480p', '392p'), dimensions: { height: 392 } } },
+        { source: { url: MP4, dimensions: { height: 480 } } }] } }).replace(/"/g, '&quot;');
+      const { doc } = await boot(commentsPage({ imagePost: true }), XPOST, reshape('gif',
+        'https://v.redd.it/vgif1',
+        `<div slot="post-media-container"><shreddit-player gif src="${HLS}" packaged-media-json="${json}"><source src="${HLS}" type="application/vnd.apple.mpegURL"></shreddit-player></div>`));
+      const el = doc.querySelector('#shd-root .shd-selfpost .shd-image-el');
+      check('a GIF post that is really a v.redd.it upload plays its packaged mp4 as a GIF',
+        el?.tagName === 'VIDEO' && el.getAttribute('src') === MP4 && el.muted &&
+          el.hasAttribute('loop'), el?.outerHTML);
+    }
+    {
       const MP4 = 'https://preview.redd.it/anim2.gif?width=260&format=mp4';
       const { doc } = await boot(commentsPage({ imagePost: true }), XPOST, reshape('crosspost',
         '/r/gifs/comments/orig2/anim/',

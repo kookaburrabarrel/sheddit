@@ -486,12 +486,20 @@ SHD.model = (() => {
    * there. A crosspost of a GIF has no such href (it points at the original post), so the
    * player's own source is what is left — and that may be an mp4 wearing a .gif name,
    * which the renderer tells apart with C.GIF_MP4_SRC exactly as dom.inlineGifs does.
+   *
+   * Captured live 2026-11-28: a post-type `gif` that is really a v.redd.it upload —
+   * content-href `v.redd.it/<id>`, a <shreddit-player gif> whose only source is the HLS
+   * playlist (no browser but Safari plays it in a bare <video>), and the mp4 renditions in
+   * packaged-media-json. Neither branch above matched, so the post drew nothing at all. The
+   * packaged mp4 is what is left, and it is played the way a GIF is (GIF_MP4_SRC matches).
    */
   function gifOf(el) {
     const href = attr(el, C.POST_ATTR.contentHref);
     if (isOriginal(href) && isGifUrl(href)) return href;
     const src = playerSrc(ownPlayer(el));
-    return src && C.THUMB_HOSTS.test(src.split('/')[2] || '') && src.startsWith('https://') ? src : null;
+    if (src && C.THUMB_HOSTS.test(src.split('/')[2] || '') && src.startsWith('https://')) return src;
+    if (C.VIDEO_ASSET.test(href || '') || C.VIDEO_ASSET.test(src)) return mp4Of(el);
+    return null;
   }
 
   /**
