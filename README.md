@@ -19,13 +19,16 @@ No account. No profile. No feed tuned to keep you scrolling.
 [![telemetry: none](https://img.shields.io/badge/telemetry-none-success?style=flat-square)](#privacy)
 [![feed: ranked by votes](https://img.shields.io/badge/feed-ranked_by_votes-success?style=flat-square)](#why-sheddit)
 
-[![version 0.65.0](https://img.shields.io/badge/version-0.65.0-ff4500?style=flat-square)](CHANGELOG.md)
+[![version 0.66.0](https://img.shields.io/badge/version-0.66.0-ff4500?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-5f99cf?style=flat-square&logo=googlechrome&logoColor=white)](manifest.json)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-install-5f99cf?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/sheddit/jmphfpemcclbhpkanmlglmnggcjmpamc)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox_Add--ons-install-ff7139?style=flat-square&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/sheddit/)
 [![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-663399?style=flat-square)](LICENSE)
 
-### Beta 0.65.0 — better comment posting, editing and Unhide
+### Beta 0.66.0 — GIF posts hosted as videos
+
+**0.66.0 plays GIF posts that Reddit hosts as videos.** These showed nothing below the
+title; they now loop silently on their own page.
 
 **0.65.0 keeps you on the thread after commenting.** If Sheddit can't confirm the
 comment posted, it keeps the draft and warns before you retry. It also improves
@@ -110,6 +113,11 @@ broke is the fastest way it gets fixed. [What changed](CHANGELOG.md).
 ## What's new
 
 Full detail, and every earlier build, in the [changelog](CHANGELOG.md).
+
+**0.66.0 · 2026-11-29 — GIF posts hosted as videos**
+
+- **Fixed:** a GIF post uploaded to v.redd.it showed nothing below its title. It now
+  plays as a silent looping GIF.
 
 **0.65.0 · 2026-11-26 — Comment posting, editing and Unhide**
 
@@ -287,7 +295,7 @@ were left alone, one checkbox on the options page turns it off.
 
 ## Install
 
-Version **0.65.0**, beta. It works and is tested on both browsers, **but Chrome is the
+Version **0.66.0**, beta. It works and is tested on both browsers, **but Chrome is the
 primary target and the steadier of the two** — three of the test suites drive a real
 Chromium (the packed extension, layout geometry, media playback) against one for Firefox,
 and every feature lands on Chrome first. Firefox is genuinely supported and its suite

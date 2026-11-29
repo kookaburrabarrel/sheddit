@@ -20,6 +20,12 @@ marked **never worked**, because "fixed" would imply it once did.
 
 ---
 
+## 0.66.0
+
+- **GIF posts hosted as videos now play.** Reddit labels some v.redd.it uploads as GIFs
+  but gives them only a video stream, so Sheddit found no GIF to show and drew nothing
+  below the title. It now uses Reddit's MP4 copy and plays it as a silent looping GIF.
+
 ## 0.65.0
 
 - **Comments stay on the thread after submitting.** Sheddit recognizes your username

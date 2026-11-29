@@ -1,6 +1,6 @@
 {
-  "version": "0.65.0",
-  "released": "2026-11-26",
+  "version": "0.66.0",
+  "released": "2026-11-29",
   "url": "https://github.com/kookaburrabarrel/sheddit#install",
-  "notes": "0.65.0: Comments stay on the thread after you submit. If Sheddit can't confirm posting, it keeps your draft and warns that retrying might post it twice. This update also fixes signed-in username detection and comment editing, adds Unhide to your Hidden tab, and shows Reddit's removal reason on your own post listings when available. Signed-in controls remain experimental."
+  "notes": "0.66.0: GIF posts that Reddit hosts as videos now play on their own page as a silent looping GIF, instead of showing nothing below the title."
 }
