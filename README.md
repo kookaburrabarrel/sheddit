@@ -19,13 +19,16 @@ No account. No profile. No feed tuned to keep you scrolling.
 [![telemetry: none](https://img.shields.io/badge/telemetry-none-success?style=flat-square)](#privacy)
 [![feed: ranked by votes](https://img.shields.io/badge/feed-ranked_by_votes-success?style=flat-square)](#why-sheddit)
 
-[![version 0.66.0](https://img.shields.io/badge/version-0.66.0-ff4500?style=flat-square)](CHANGELOG.md)
+[![version 0.66.1](https://img.shields.io/badge/version-0.66.1-ff4500?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-5f99cf?style=flat-square&logo=googlechrome&logoColor=white)](manifest.json)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-install-5f99cf?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/sheddit/jmphfpemcclbhpkanmlglmnggcjmpamc)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox_Add--ons-install-ff7139?style=flat-square&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/sheddit/)
 [![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-663399?style=flat-square)](LICENSE)
 
-### Beta 0.66.0 — GIF posts hosted as videos
+### Beta 0.66.1 — username detection fix
+
+**0.66.1 picks up your username when Reddit shows it late.** On some page loads the
+account corner said "logged in" and your profile was missing its private tabs until a reload.
 
 **0.66.0 plays GIF posts that Reddit hosts as videos.** These showed nothing below the
 title; they now loop silently on their own page.
@@ -113,6 +116,11 @@ broke is the fastest way it gets fixed. [What changed](CHANGELOG.md).
 ## What's new
 
 Full detail, and every earlier build, in the [changelog](CHANGELOG.md).
+
+**0.66.1 · 2026-11-29 — Username detection fix**
+
+- **Fixed:** your username could go missing on some page loads, which hid your profile's
+  saved, upvoted, downvoted and hidden tabs until a reload.
 
 **0.66.0 · 2026-11-29 — GIF posts hosted as videos**
 
@@ -295,7 +303,7 @@ were left alone, one checkbox on the options page turns it off.
 
 ## Install
 
-Version **0.66.0**, beta. It works and is tested on both browsers, **but Chrome is the
+Version **0.66.1**, beta. It works and is tested on both browsers, **but Chrome is the
 primary target and the steadier of the two** — three of the test suites drive a real
 Chromium (the packed extension, layout geometry, media playback) against one for Firefox,
 and every feature lands on Chrome first. Firefox is genuinely supported and its suite

@@ -463,6 +463,37 @@ globalThis.SHD = globalThis.SHD || {};
     } catch { /* storage unavailable — defaults are fine */ }
   }
 
+  /* Re-render the current page from the sources it already holds. A settings change
+     uses it, and so does a reader's name that arrives after the first render
+     (account.watchName) — both change what a row draws, neither is a navigation. */
+  function rerender() {
+    // Un-stamp so previously-consumed sources are eligible again; a toggle is a
+    // deliberate request to re-render, not an incremental update. Every source Reddit
+    // delivered is still in the page, including everything the paginator pulled, so
+    // they all come back.
+    //
+    // No scroll restoration here, and that is measured rather than assumed: the
+    // browser's own scroll anchoring already holds the reader's place across the
+    // teardown, so an explicit save/restore was code no test could fail. geometry
+    // asserts the PROPERTY (a settings change does not dump you at the top) rather
+    // than any mechanism for it, which is what would catch a future change that
+    // defeats anchoring.
+    document.querySelectorAll(`[${C.MARK}]`).forEach(el => el.removeAttribute(C.MARK));
+    /* WITH THE PATH, and it has to be. onRoute() records `onRoute.lastPath = path` and
+       the sort-swap latch one line above reads it — so calling this with one argument
+       stored `undefined`, and the NEXT genuine `?sort=` click on a thread compared
+       `undefined === '/r/x/comments/…'`, decided it was not a sort swap, and skipped
+       the posts-only un-stamp that is the whole of bug 87's second half. Reddit leaves
+       the post element in place on a query-only sort change, so revive() never fires
+       for it either: the row is torn down with #shd-root and nothing ever re-adopts
+       the post. Permanent for the life of that page, and reachable from our own
+       header — `nsfw thumbnails` and `check for updates` both write a setting.
+
+       R.path is the route's own answer, which is what emit() latched; reading location
+       here would be the same value today and a trap the day this moves. */
+    onRoute(R.classify(), R.path);
+  }
+
   /**
    * Apply option changes immediately.
    *
@@ -491,31 +522,7 @@ globalThis.SHD = globalThis.SHD || {};
         // top. Background-only preferences do not affect the render either.
         const structural = changed.filter(k => !['theme', 'autoUpdateCheck', 'redirectOldReddit'].includes(k));
         if (!structural.length) return;
-        // Un-stamp so previously-consumed sources are eligible again; a toggle is a
-        // deliberate request to re-render, not an incremental update. Every source Reddit
-        // delivered is still in the page, including everything the paginator pulled, so
-        // they all come back.
-        //
-        // No scroll restoration here, and that is measured rather than assumed: the
-        // browser's own scroll anchoring already holds the reader's place across the
-        // teardown, so an explicit save/restore was code no test could fail. geometry
-        // asserts the PROPERTY (a settings change does not dump you at the top) rather
-        // than any mechanism for it, which is what would catch a future change that
-        // defeats anchoring.
-        document.querySelectorAll(`[${C.MARK}]`).forEach(el => el.removeAttribute(C.MARK));
-        /* WITH THE PATH, and it has to be. onRoute() records `onRoute.lastPath = path` and
-           the sort-swap latch one line above reads it — so calling this with one argument
-           stored `undefined`, and the NEXT genuine `?sort=` click on a thread compared
-           `undefined === '/r/x/comments/…'`, decided it was not a sort swap, and skipped
-           the posts-only un-stamp that is the whole of bug 87's second half. Reddit leaves
-           the post element in place on a query-only sort change, so revive() never fires
-           for it either: the row is torn down with #shd-root and nothing ever re-adopts
-           the post. Permanent for the life of that page, and reachable from our own
-           header — `nsfw thumbnails` and `check for updates` both write a setting.
-
-           R.path is the route's own answer, which is what emit() latched; reading location
-           here would be the same value today and a trap the day this moves. */
-        onRoute(R.classify(), R.path);
+        rerender();
       });
     } catch { /* no chrome.storage (dev harness) — nothing to watch */ }
   }
@@ -605,7 +612,7 @@ globalThis.SHD = globalThis.SHD || {};
      has not tried to drain, so gate.js calls this first: flush() is idempotent and
      synchronous, and if there is queued work this renders it instead of failing. */
   SHD.pipeline = { kick() { if (queue.size) flush(); }, readopt, waitingForRoute,
-                   setSetting, renderEmpty };
+                   setSetting, renderEmpty, rerender };
 
   (async function boot() {
     await loadSettings();

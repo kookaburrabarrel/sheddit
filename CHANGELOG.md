@@ -20,6 +20,16 @@ marked **never worked**, because "fixed" would imply it once did.
 
 ---
 
+## 0.66.1
+
+- **Your username no longer goes missing on some page loads.** Reddit sometimes shows
+  your name a few seconds after the page loads, after Sheddit has already drawn the page.
+  Until a reload, the account corner said "logged in", your profile showed only its
+  public tabs, and your posts and comments could lose their edit, delete and unhide links.
+  Sheddit now keeps checking for the name for up to 20 seconds. When it appears, the
+  corner shows it, and Sheddit redraws the page if it is your profile or shows your posts
+  or comments.
+
 ## 0.66.0
 
 - **GIF posts hosted as videos now play.** Reddit labels some v.redd.it uploads as GIFs

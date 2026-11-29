@@ -7688,6 +7688,27 @@ async function boot(html, url, setup) {
     check('someone else\'s profile shows only the public tabs',
       od.querySelectorAll('.shd-tabmenu-wrap .tabmenu a').length === 3);
   }
+  {
+    /* THE NAME ARRIVES AFTER THE FIRST RENDER — measured live 2026-11-29: Reddit's left nav,
+       the one place the name is readable, hydrated late on some loads and the reader's own
+       profile stayed "logged in" with only the public tabs for the life of the page. */
+    const { doc } = await boot(
+      profilePage().replace('<reddit-header-large></reddit-header-large>',
+        headerHtml({ loggedIn: true, noUsername: true })),
+      'https://www.reddit.com/user/tester/', loggedInSettings());
+    await waitFor(() => doc.querySelectorAll('.shd-tabmenu-wrap .tabmenu a').length > 0);
+    const tabs = () => [...doc.querySelectorAll('.shd-tabmenu-wrap .tabmenu a')].map(a => a.textContent);
+    check('a profile drawn before the name is readable shows the public tabs and "logged in"',
+      tabs().length === 3 && doc.querySelector('.shd-account-name')?.textContent === 'logged in',
+      tabs().join(','));
+    doc.querySelector('shreddit-app').insertAdjacentHTML('beforeend',
+      '<nav><div id="communities_section"><a href="/user/tester/communities">Your communities</a></div></nav>');
+    check('...and when the name turns up the corner names the reader',
+      await waitFor(() => doc.querySelector('.shd-account-name')?.textContent === 'u/tester', { timeout: 3000 }),
+      doc.querySelector('.shd-account-name')?.textContent);
+    check('...and the private tabs appear without a reload',
+      await waitFor(() => tabs().length === 7, { timeout: 3000 }), tabs().join(','));
+  }
 
   console.log('\n\x1b[1mSLOW NAVIGATION MUST NOT RE-ADOPT THE PREVIOUS THREAD\x1b[0m');
   {

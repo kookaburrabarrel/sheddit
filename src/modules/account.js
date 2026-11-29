@@ -71,10 +71,15 @@ SHD.account = (() => {
              submit lost and revealing the native composer.
      editRefreshMs: how long after the reader leaves an edit handoff to keep copying the
              comment's body into our row, for a save that lands after they pressed back.
-     unreadPollMs: how often the header envelope re-reads Reddit's unread badge. */
+     unreadPollMs: how often the header envelope re-reads Reddit's unread badge.
+     nameWaitMs / namePollMs: how long, and how often, a corner drawn without a name keeps
+             looking for one. Measured live 2026-11-29: the left nav's Communities link
+             (C.SESSION.usernameCommunities) hydrates after the first render on some loads,
+             and it was present within 4s every time it was missed. */
   const timings = { syncMs: 1500, settleMs: 400, composeWaitMs: 4000, pollMs: 100, arriveWaitMs: 8000,
                     drawerWaitMs: 4000, logoutWaitMs: 6000, hydrateWaitMs: 3000,
-                    reconcileMs: 120, editRefreshMs: 15000, unreadPollMs: 5000 };
+                    reconcileMs: 120, editRefreshMs: 15000, unreadPollMs: 5000,
+                    nameWaitMs: 20000, namePollMs: 500 };
 
   const active = () => SHD.session.active();
   let generation = 0;
@@ -1958,22 +1963,63 @@ SHD.account = (() => {
     return link;
   }
 
+  /** The toggle's face: avatar, name (or "logged in") and caret. Repainted in place when
+      a name arrives after the corner was drawn — see watchName(). */
+  function paintToggle(toggle, name, avatar) {
+    toggle.title = name ? `Signed in as u/${name} — account menu`
+                        : 'Sheddit can see a Reddit session but could not read your username. ' +
+                          'Voting and replying are unaffected.';
+    toggle.replaceChildren(...[
+      avatar ? h('img.shd-account-avatar', { src: avatar, alt: '', loading: 'lazy' }) : null,
+      h('span.shd-account-name' + (name ? '' : '.shd-account-unnamed'),
+        { text: name ? `u/${name}` : 'logged in' }),
+      h('span.shd-account-caret', { 'aria-hidden': 'true', text: '\u25be' })
+    ].filter(Boolean));
+  }
+
+  /**
+   * A NAME THAT ARRIVES LATE. The corner, the profile's owner tabs and every row's owner
+   * links (edit, delete, unhide) are drawn once, from whatever name could be read at that
+   * moment — and Reddit's left nav, the one place the name is still readable, hydrates
+   * after the first render on some loads (measured live 2026-11-29: the reader's own
+   * profile came up with "logged in", no saved/upvoted/downvoted/hidden tabs, for the life
+   * of the page, while the name sat in the nav a few seconds later). So a nameless corner
+   * keeps asking, and when the name turns up it repaints itself and, only if the page
+   * holds something the name changes — the reader's own profile or their own rows — asks
+   * the pipeline for the same re-render a settings change gets. One re-render at most: the
+   * corner it draws reads the name at once and never starts a watch.
+   */
+  function watchName(toggle) {
+    const gen = generation;
+    const until = Date.now() + timings.nameWaitMs;
+    const tick = () => setTimeout(() => {
+      if (gen !== generation || !toggle.isConnected || Date.now() > until) return;
+      const name = SHD.session.username({ fresh: true });
+      if (!name) { tick(); return; }
+      paintToggle(toggle, name, SHD.session.avatar());
+      if (pageNeedsName(name)) SHD.pipeline?.rerender?.();
+    }, timings.namePollMs);
+    tick();
+  }
+
+  function pageNeedsName(name) {
+    const R = SHD.route;
+    const me = name.toLowerCase();
+    if (R.current === R.PROFILE && R.usernameOf()?.toLowerCase() === me) return true;
+    return [...document.querySelectorAll(`#${C.ROOT_ID} a.author`)]
+      .some(a => a.textContent.trim().replace(/^u\//i, '').toLowerCase() === me);
+  }
+
   function signedInCorner() {
     const name = SHD.session.username();
     const avatar = SHD.session.avatar();
     const status = h('span.shd-account-status', { role: 'status', 'aria-live': 'polite' });
     const menu = h('ul.shd-account-menu', { role: 'menu', hidden: true });
     const toggle = h('button.shd-account-toggle', {
-      type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false',
-      title: name ? `Signed in as u/${name} — account menu`
-                  : 'Sheddit can see a Reddit session but could not read your username. ' +
-                    'Voting and replying are unaffected.'
-    }, [
-      avatar ? h('img.shd-account-avatar', { src: avatar, alt: '', loading: 'lazy' }) : null,
-      h('span.shd-account-name' + (name ? '' : '.shd-account-unnamed'),
-        { text: name ? `u/${name}` : 'logged in' }),
-      h('span.shd-account-caret', { 'aria-hidden': 'true', text: '\u25be' })
-    ]);
+      type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false'
+    });
+    paintToggle(toggle, name, avatar);
+    if (!name) watchName(toggle);
 
     const corner = h('span.shd-account', null, [unreadLink(), toggle, menu]);
 
